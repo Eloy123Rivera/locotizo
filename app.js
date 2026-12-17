@@ -145,10 +145,13 @@ function iniciar() {
   $("#saludo").textContent = `Hola, ${datos.nombre.split(" ")[0]} 👋`;
   ver("inicio");
 }
+$("#inTel").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 8); });
 $("#btnRegistro").onclick = () => {
   const nombre = $("#inNombre").value.trim();
+  const tel = $("#inTel").value.replace(/\D/g, "");
   if (!nombre) return toast("Escribí tu nombre");
-  datos.nombre = nombre; datos.telefono = $("#inTel").value.trim(); guardar(); iniciar();
+  if (tel && !/^[67]\d{7}$/.test(tel)) return toast("El celular debe tener 8 números y empezar con 6 o 7");
+  datos.nombre = nombre; datos.telefono = tel; guardar(); iniciar();
 };
 
 // ---------- Voz (reconocimiento del navegador) ----------
@@ -260,10 +263,42 @@ $("#btnCompartir").onclick = async () => {
 $("#btnNueva").onclick = () => { $("#inTexto").value = ""; ver("inicio"); };
 
 // ---------- Recargas (demo) ----------
-$("#navRecargas").onclick = () => ver("recargas");
-$("#btnSaldo").onclick = () => datos.nombre && ver("recargas");
+$("#navRecargas").onclick = () => abrirRecargas();
+function abrirRecargas() { $("#pago").classList.add("hidden"); document.querySelectorAll(".pack").forEach((x) => x.classList.remove("sel")); ver("recargas"); }
+$("#btnSaldo").onclick = () => datos.nombre && abrirRecargas();
 $("#btnVolver").onclick = () => iniciar();
 $("#btnRecargar").onclick = () => { datos.recargas += POR_RECARGA; guardar(); pintarSaldo(); toast(`✅ +${POR_RECARGA} proformas (demo)`); iniciar(); };
+
+// Pago real por QR + comprobante por WhatsApp + código de activación
+const WHATSAPP = "15556477390"; // número del bot de LoCotizo
+const PAQUETES = { basico: { nombre: "Básico", precio: 25, cant: 10 }, emprendedor: { nombre: "Emprendedor", precio: 60, cant: 30 }, profesional: { nombre: "Profesional", precio: 100, cant: 60 } };
+const SAL = "locotizo-2026";
+function hash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)); }
+const codigoActivacion = (ref, p) => hash(`${ref}|${p}|${SAL}`).toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-6).padStart(6, "X");
+let paqueteSel = null;
+function nuevaReferencia() { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let r = "LC-"; for (let i = 0; i < 5; i++) r += a[Math.floor(Math.random() * a.length)]; return r; }
+document.querySelectorAll(".pack").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".pack").forEach((x) => x.classList.remove("sel")); b.classList.add("sel");
+  paqueteSel = b.dataset.p; const p = PAQUETES[paqueteSel];
+  datos.pedido = { ref: datos.pedido?.ref && !datos.pedido.usado ? datos.pedido.ref : nuevaReferencia(), paquete: paqueteSel, usado: false }; guardar();
+  $("#pagoTit").textContent = `Paquete ${p.nombre}: ${p.cant} proformas`; $("#pagoMonto").textContent = `Bs ${p.precio}`; $("#pagoRef").textContent = datos.pedido.ref;
+  $("#pago").classList.remove("hidden"); $("#pago").scrollIntoView({ behavior: "smooth" });
+}));
+$("#btnComprobante").onclick = () => {
+  if (!datos.pedido) return toast("Elegí un paquete");
+  const p = PAQUETES[datos.pedido.paquete];
+  const msg = `Hola LoCotizo 👋 Pagué el paquete ${p.nombre} (Bs ${p.precio}, ${p.cant} proformas).\nCódigo de pedido: ${datos.pedido.ref}\nNombre: ${datos.nombre}${datos.telefono ? `\nCelular: ${datos.telefono}` : ""}\nAdjunto la captura del comprobante.`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+};
+$("#btnActivar").onclick = () => {
+  const cod = $("#inCodigo").value.trim().toUpperCase();
+  if (!datos.pedido || datos.pedido.usado) return toast("Elegí un paquete primero");
+  if (cod !== codigoActivacion(datos.pedido.ref, datos.pedido.paquete)) return toast("Código incorrecto. Revisalo o escribinos por WhatsApp.");
+  const p = PAQUETES[datos.pedido.paquete];
+  datos.recargas += p.cant; datos.pedido.usado = true; guardar(); pintarSaldo();
+  $("#inCodigo").value = ""; $("#pago").classList.add("hidden");
+  toast(`✅ Recarga activada: +${p.cant} proformas`); iniciar();
+};
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 iniciar();

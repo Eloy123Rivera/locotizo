@@ -41,3 +41,15 @@ input:focus, textarea:focus { outline: none; border-color: var(--or); }
 @keyframes gira { to { transform: rotate(360deg); } }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--dk); color: #fff; padding: 12px 18px; border-radius: 10px; z-index: 30; max-width: 90%; }
 .hidden { display: none !important; }
+
+.paquetes { display: grid; gap: 10px; }
+.pack { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; text-align: left; border: 2px solid #E5E5E5; background: #fff; border-radius: 14px; padding: 14px 16px; cursor: pointer; font-family: inherit; }
+.pack b { font-size: 18px; } .pack span { color: #666; grid-column: 1; } .pack strong { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 22px; color: #A8520B; }
+.pack.dest { background: var(--dk); color: #fff; border-color: var(--dk); } .pack.dest span { color: #bbb; } .pack.dest strong { color: var(--or); }
+.pack.sel { border-color: var(--or); box-shadow: 0 0 0 3px rgba(242,140,40,.25); }
+.pago { border: 2px dashed var(--or); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.pago h2 { font-size: 20px; } .pasos { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.ref { background: #FFF1E2; padding: 2px 6px; border-radius: 6px; letter-spacing: 1px; }
+.qr { display: flex; justify-content: center; } .qr img { width: 200px; height: 200px; object-fit: contain; }
+.qr-vacio { width: 200px; height: 200px; border: 2px dashed #ccc; border-radius: 12px; display: flex; align-items: center; justify-content: center; text-align: center; color: #999; font-size: 13px; padding: 12px; }
+#inCodigo { text-transform: uppercase; letter-spacing: 3px; font-weight: 700; text-align: center; }

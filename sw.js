@@ -1,5 +1,5 @@
 // Service worker: permite instalar LoCotizo y abrirlo sin señal
-const CACHE = "locotizo-web-v1";
+const CACHE = "locotizo-web-v2";
 const ARCHIVOS = ["./", "index.html", "styles.css", "app.js", "jspdf.umd.min.js", "manifest.json", "icon.svg"];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS))); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))));

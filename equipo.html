@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>LoCotizo · Panel de activación (equipo)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top"><div class="brand">Lo<span>Cotizo</span></div><span class="saldo">Equipo</span></header>
+  <main>
+    <section class="vista on">
+      <h1>Activar una recarga</h1>
+      <p class="sub">Usalo después de confirmar en la app del banco que el pago llegó con el código del pedido en la glosa.</p>
+      <label>Código del pedido (lo manda el cliente)</label>
+      <input id="ref" placeholder="LC-AB12C" autocapitalize="characters" style="text-transform:uppercase">
+      <label>Paquete pagado</label>
+      <select id="paq" style="width:100%;padding:12px 14px;border:1.5px solid #DDD;border-radius:10px;font-size:16px">
+        <option value="basico">Básico · Bs 25 · 10 proformas</option>
+        <option value="emprendedor">Emprendedor · Bs 60 · 30 proformas</option>
+        <option value="profesional">Profesional · Bs 100 · 60 proformas</option>
+      </select>
+      <button class="btn" id="gen">Generar código de activación</button>
+      <div id="out" class="total hidden"><span>Código</span><b id="cod"></b></div>
+      <button class="btn wa hidden" id="copiar">Copiar mensaje para el cliente</button>
+      <p class="hint">Prototipo: en la versión final el pago se confirma automáticamente desde el servidor.</p>
+    </section>
+  </main>
+  <div id="toast" class="toast hidden"></div>
+  <script>
+    const SAL = "locotizo-2026";
+    function hash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)); }
+    const codigoActivacion = (ref, p) => hash(`${ref}|${p}|${SAL}`).toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-6).padStart(6, "X");
+    const $ = (s) => document.querySelector(s);
+    let msg = "";
+    $("#gen").onclick = () => {
+      const ref = $("#ref").value.trim().toUpperCase();
+      if (!/^LC-[A-Z0-9]{5}$/.test(ref)) { $("#toast").textContent = "El código del pedido tiene la forma LC-XXXXX"; $("#toast").classList.remove("hidden"); setTimeout(() => $("#toast").classList.add("hidden"), 3000); return; }
+      const cod = codigoActivacion(ref, $("#paq").value);
+      $("#cod").textContent = cod; $("#out").classList.remove("hidden"); $("#copiar").classList.remove("hidden");
+      msg = `¡Gracias por tu pago! ✅ Tu código de activación es: ${cod}\nEscribilo en LoCotizo → Recargas → "Código de activación".`;
+    };
+    $("#copiar").onclick = async () => { try { await navigator.clipboard.writeText(msg); $("#copiar").textContent = "✅ Copiado"; } catch { prompt("Copiá este mensaje:", msg); } };
+  </script>
+</body>
+</html>

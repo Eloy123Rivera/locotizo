@@ -23,7 +23,7 @@
       <label>Tu nombre (aparece en tus proformas)</label>
       <input id="inNombre" placeholder="Ej.: Carlos Méndez">
       <label>Tu celular (opcional)</label>
-      <input id="inTel" placeholder="Ej.: 70000000" inputmode="tel">
+      <input id="inTel" placeholder="Ej.: 70000000" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="tel">
       <button class="btn" id="btnRegistro">Continuar</button>
     </section>
 
@@ -82,10 +82,27 @@
     <!-- 6. Recargas -->
     <section id="v-recargas" class="vista">
       <h1>Recargas</h1>
-      <div class="plan"><b>Gratis</b><span>5 proformas de prueba, viendo un video corto</span></div>
-      <div class="plan dark"><b>Básico Bs 25</b><span>10 proformas sin anuncios · Emprendedor Bs 60 (30) · Profesional Bs 100 (60) · sin mensualidad</span></div>
-      <button class="btn" id="btnRecargar">💳 Recargar Bs 25 (demo)</button>
-      <p class="hint">En esta demo la recarga se acredita al instante, sin cobro real.</p>
+      <p class="sub">Sin mensualidad · las proformas no vencen.</p>
+      <div class="paquetes">
+        <button class="pack" data-p="basico"><b>Básico</b><span>10 proformas</span><strong>Bs 25</strong></button>
+        <button class="pack dest" data-p="emprendedor"><b>Emprendedor</b><span>30 proformas</span><strong>Bs 60</strong></button>
+        <button class="pack" data-p="profesional"><b>Profesional</b><span>60 proformas</span><strong>Bs 100</strong></button>
+      </div>
+      <div id="pago" class="pago hidden">
+        <h2 id="pagoTit">Pagá con QR</h2>
+        <ol class="pasos">
+          <li>Escaneá el QR de LoCotizo desde la app de tu banco y pagá <b id="pagoMonto">Bs 25</b>.</li>
+          <li>En la glosa o referencia escribí tu código: <b id="pagoRef" class="ref">LC-0000</b></li>
+          <li>Mandá la captura del comprobante por WhatsApp con el botón de abajo.</li>
+          <li>Te respondemos con un <b>código de activación</b>: escribilo aquí y se cargan tus proformas.</li>
+        </ol>
+        <div class="qr"><img src="qr.png" alt="QR de pago de LoCotizo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'qr-vacio',textContent:'QR de pago de LoCotizo (se muestra aquí)'}))"></div>
+        <button class="btn wa" id="btnComprobante">📲 Enviar comprobante por WhatsApp</button>
+        <label>Código de activación</label>
+        <input id="inCodigo" placeholder="Ej.: K7P2QX" autocapitalize="characters" maxlength="6">
+        <button class="btn" id="btnActivar">Activar recarga</button>
+      </div>
+      <button class="link" id="btnRecargar">Probar recarga sin pago (demo)</button>
       <button class="link" id="btnVolver">← Volver</button>
     </section>
   </main>
