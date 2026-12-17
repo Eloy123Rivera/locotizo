@@ -1,0 +1,10 @@
+{
+  "name": "LoCotizo · Tu voz arma tu proforma",
+  "short_name": "LoCotizo",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#141414",
+  "theme_color": "#141414",
+  "lang": "es",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

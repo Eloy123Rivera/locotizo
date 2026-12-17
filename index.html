@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141414">
+  <title>LoCotizo · Tu voz arma tu proforma</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Lo<span>Cotizo</span></div>
+    <button class="saldo" id="btnSaldo" title="Saldo">— gratis</button>
+  </header>
+
+  <main>
+    <!-- 1. Registro -->
+    <section id="v-registro" class="vista">
+      <h1>¡Hola! 👋</h1>
+      <p class="sub">Hablás y LoCotizo te arma la proforma en PDF con tus propias tarifas.</p>
+      <label>Tu nombre (aparece en tus proformas)</label>
+      <input id="inNombre" placeholder="Ej.: Carlos Méndez">
+      <label>Tu celular (opcional)</label>
+      <input id="inTel" placeholder="Ej.: 70000000" inputmode="tel">
+      <button class="btn" id="btnRegistro">Continuar</button>
+    </section>
+
+    <!-- 2. Tarifas -->
+    <section id="v-tarifas" class="vista">
+      <h1>Tus tarifas</h1>
+      <p class="sub">Solo mano de obra. Dictalas con un audio o escribilas.</p>
+      <button class="mic small" id="btnMicTarifas"><span>🎤</span> Dictar tarifas</button>
+      <p class="hint" id="hintTarifas">Ej.: "Cambio de grifo 80, destapar desagüe 100, instalar inodoro 150"</p>
+      <div id="listaTarifas" class="tabla"></div>
+      <button class="link" id="btnAgregarTarifa">+ Agregar a mano</button>
+      <button class="btn" id="btnGuardarTarifas">Guardar tarifas</button>
+    </section>
+
+    <!-- 3. Inicio -->
+    <section id="v-inicio" class="vista">
+      <p class="sub center" id="saludo">Hola</p>
+      <button class="mic" id="btnMic"><span>🎤</span></button>
+      <p class="center estado" id="estadoGrab">Tocá el micrófono y contá el trabajo</p>
+      <p class="hint center">Ej.: "Para la señora María: cambiar dos grifos y destapar un desagüe"</p>
+      <details class="alt">
+        <summary>¿Sin micrófono? Escribilo</summary>
+        <textarea id="inTexto" rows="3" placeholder="Describe el trabajo…"></textarea>
+        <button class="btn sec" id="btnTexto">Cotizar texto</button>
+      </details>
+      <nav class="menu">
+        <button id="navTarifas">💰 Mis tarifas</button>
+        <button id="navRecargas">💳 Recargas</button>
+      </nav>
+    </section>
+
+    <!-- 4. Revisión -->
+    <section id="v-revision" class="vista">
+      <h1>Revisá la proforma</h1>
+      <p class="trans" id="transcripcion"></p>
+      <label>Cliente</label>
+      <input id="inCliente" placeholder="Nombre del cliente">
+      <div id="lineas" class="tabla"></div>
+      <div class="total"><span>TOTAL</span><b id="total">Bs 0</b></div>
+      <p class="hint">Solo mano de obra · los materiales los compra el cliente.</p>
+      <p class="warn" id="faltantes"></p>
+      <button class="btn" id="btnGenerar">✅ Generar PDF</button>
+      <button class="btn sec" id="btnCorregir">✏️ Grabar de nuevo</button>
+    </section>
+
+    <!-- 5. Resultado -->
+    <section id="v-resultado" class="vista">
+      <div class="ok">📄</div>
+      <h1 class="center">¡Proforma lista!</h1>
+      <p class="sub center" id="resNumero"></p>
+      <button class="btn wa" id="btnCompartir">Enviar por WhatsApp</button>
+      <button class="btn sec" id="btnDescargar">Descargar PDF</button>
+      <button class="link" id="btnNueva">Hacer otra proforma</button>
+    </section>
+
+    <!-- 6. Recargas -->
+    <section id="v-recargas" class="vista">
+      <h1>Recargas</h1>
+      <div class="plan"><b>Gratis</b><span>5 proformas de prueba, viendo un video corto</span></div>
+      <div class="plan dark"><b>Básico Bs 25</b><span>10 proformas sin anuncios · Emprendedor Bs 60 (30) · Profesional Bs 100 (60) · sin mensualidad</span></div>
+      <button class="btn" id="btnRecargar">💳 Recargar Bs 25 (demo)</button>
+      <p class="hint">En esta demo la recarga se acredita al instante, sin cobro real.</p>
+      <button class="link" id="btnVolver">← Volver</button>
+    </section>
+  </main>
+
+  <!-- Publicidad simulada (video recompensado) -->
+  <div id="anuncio" class="anuncio hidden">
+    <div class="ad-box">
+      <small>Publicidad</small>
+      <div class="ad-video">▶ Video del anunciante</div>
+      <p>Tu proforma gratis estará lista en <b id="adSeg">5</b> s</p>
+    </div>
+  </div>
+  <div id="cargando" class="cargando hidden"><div class="spin"></div><p id="cargandoTxt">Armando tu proforma…</p></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="jspdf.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
